@@ -20,6 +20,7 @@ npm test
 | `src/kern/ausText.ts` | Macht aus diesem Text wieder Tabelle, Anschriften und Summen |
 | `src/kern/pruefen.ts` | Alle Prüfregeln, jede mit Quelle |
 | `src/kern/korrigieren.ts` | Rechnet falsche Beträge neu aus, mit denselben Regeln wie die Prüfung |
+| `src/kern/vorschlag.ts` | Schreibt den Korrekturvorschlag als PDF und die Nachricht an den Verkäufer |
 | `src/kern/buchen.ts` | Kontenvorschlag nach SKR03, Buchungssatz, CSV |
 | `src/ui` | Beleg, Rechenstreifen, Urteil und T-Konten |
 

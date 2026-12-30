@@ -50,7 +50,7 @@ export function App() {
 
   const vorschlag = useMemo(() => korrigiere(rechnung), [rechnung]);
   const nichtBerechenbar = useMemo(
-    () => pruefe(vorschlag.rechnung).filter((e) => e.status === "fehler").length, [vorschlag]);
+    () => pruefe(vorschlag.rechnung).filter((e) => e.status === "fehler").map((e) => e.titel), [vorschlag]);
 
   // Ein neuer Beleg wird Zeile für Zeile geprüft, danach reagiert alles sofort
   useEffect(() => {
@@ -164,6 +164,7 @@ export function App() {
 
         {(korrektur || stand === "falsch") && (
           <Korrektur
+            rechnung={rechnung}
             aenderungen={korrektur?.aenderungen ?? vorschlag.aenderungen}
             erledigt={!!korrektur}
             offen={nichtBerechenbar}

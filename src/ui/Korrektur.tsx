@@ -1,16 +1,19 @@
 import type { Aenderung } from "../kern/korrigieren";
+import type { Rechnung } from "../kern/rechnung";
+import { Weitergeben } from "./Weitergeben";
 
 type Props = {
+  rechnung: Rechnung;
   /** Was die Korrektur ändern würde, oder schon geändert hat. */
   aenderungen: Aenderung[];
   erledigt: boolean;
   /** Fehler, die sich nicht ausrechnen lassen, zum Beispiel eine fehlende Steuernummer. */
-  offen: number;
+  offen: string[];
   onKorrigiere: () => void;
   onZurueck: () => void;
 };
 
-export function Korrektur({ aenderungen, erledigt, offen, onKorrigiere, onZurueck }: Props) {
+export function Korrektur({ rechnung, aenderungen, erledigt, offen, onKorrigiere, onZurueck }: Props) {
   const rest = "Fehlende Angaben kann nur der Verkäufer ergänzen";
   if (!erledigt) {
     return (
@@ -18,7 +21,7 @@ export function Korrektur({ aenderungen, erledigt, offen, onKorrigiere, onZuruec
         {aenderungen.length > 0 && <button type="button" className="knopf" onClick={onKorrigiere}>Automatisch korrigieren</button>}
         <p>
           {aenderungen.length > 0 && "Rechnet die falschen Beträge aus Menge, Preis und Steuersatz neu aus. "}
-          {offen > 0 && `${rest}${aenderungen.length > 0 ? "" : ", hier hilft kein Nachrechnen"}`}
+          {offen.length > 0 && `${rest}${aenderungen.length > 0 ? "" : ", hier hilft kein Nachrechnen"}`}
         </p>
       </section>
     );
@@ -35,10 +38,11 @@ export function Korrektur({ aenderungen, erledigt, offen, onKorrigiere, onZuruec
       </ul>
       <div>
         <p>
-          So müsste die Rechnung aussehen. Berichtigen darf sie nur der Verkäufer, also bitte ihn um eine neue.
-          {offen > 0 && ` ${rest}.`}
+          So müsste die Rechnung aussehen. Berichtigen darf sie nur der Verkäufer, also schick ihm den Vorschlag und bitte um eine neue.
+          {offen.length > 0 && ` ${rest}.`}
         </p>
-        <button type="button" className="knopf" onClick={onZurueck}>Korrektur zurücknehmen</button>
+        <Weitergeben rechnung={rechnung} aenderungen={aenderungen} offen={offen} />
+        <button type="button" className="textknopf" onClick={onZurueck}>Korrektur zurücknehmen</button>
       </div>
     </section>
   );

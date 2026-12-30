@@ -60,7 +60,12 @@ h1 { overflow: hidden; font-size: clamp(50px, 15.6vw, 224px); font-weight: 800; 
 .korrektur li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; padding: 8px 0; border-top: 1px solid var(--tinte); }
 .korrektur .wert { margin-left: auto; font-family: var(--mono); font-size: 16px; }
 .korrektur ins { margin-left: 12px; font-weight: 700; text-decoration: none; }
-.korrektur div { display: grid; flex: 1 1 320px; justify-items: start; gap: 16px; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 12px; }
+.knopf.leer { background: transparent; color: var(--tinte); }
+.knopf.leer:hover { background: var(--tinte); color: #fff; }
+.textknopf { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.korrektur [role="status"]:empty { display: none; }
+.korrektur > div { display: grid; flex: 1 1 320px; justify-items: start; gap: 16px; }
 
 /* Tisch */
 .tisch { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 48px; padding: 40px 0 112px; }
