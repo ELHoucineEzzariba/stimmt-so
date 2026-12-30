@@ -23,7 +23,7 @@ export function Regelwerk() {
         </div>
         <footer>
           <p>Ein Projekt von El Houcine Ezzariba</p>
-          <a href="https://ezzariba.com">ezzariba.com</a>
+          <nav aria-label="Rechtliches"><a href="https://ezzariba.com">ezzariba.com</a><a href="https://ezzariba.com/impressum">Impressum</a><a href="https://ezzariba.com/datenschutz">Datenschutz</a></nav>
         </footer>
       </div>
     </section>

@@ -162,6 +162,7 @@ td small { margin-left: 6px; color: var(--grau); font-size: 14px; }
 .grenzen { display: grid; grid-template-columns: 280px minmax(0, 640px); gap: 8px 32px; margin-top: 72px; }
 .grenzen h3 { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 96px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 footer a { color: inherit; font-weight: 600; text-underline-offset: 4px; }
 
 .ablage { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--gelb); font-size: clamp(40px, 9vw, 130px); font-weight: 800; letter-spacing: -0.05em; line-height: 1; text-align: center; pointer-events: none; }
