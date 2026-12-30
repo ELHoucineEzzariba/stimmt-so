@@ -21,6 +21,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, h3, p, ul, dl, dd { margin: 0; }
 ul { padding: 0; list-style: none; }
+h2, h3 { text-wrap: balance; }
+p, dd { text-wrap: pretty; }
 button, input, select { font: inherit; color: inherit; }
 button, select { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--tinte); outline-offset: 2px; }
@@ -118,7 +120,7 @@ td small { margin-left: 6px; color: var(--grau); font-size: 14px; }
 .kontenwahl select { width: 100%; min-height: 44px; padding: 0 8px; border: 0; background: var(--tinte); color: var(--gelb); font-family: var(--mono); font-size: 15px; }
 .kontenwahl small { grid-column: 2; padding: 0 8px 4px; font-size: 14px; color: #cfcac0; }
 .tkonten { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px 56px; margin: 64px 0 48px; transition: opacity 0.3s; }
-.tkonten[data-gesperrt] { opacity: 0.45; }
+.tkonten[data-gesperrt] { opacity: 0.65; }
 .tkonten ul { display: grid; gap: 32px; }
 .an { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; color: var(--gelb); }
 .tkonto p { padding-bottom: 8px; border-bottom: 3px solid #fff; font-size: 18px; text-align: center; }
