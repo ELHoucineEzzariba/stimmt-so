@@ -44,7 +44,8 @@ export type Summen = {
 
 /** Beträge bleiben Text wie in der Datei. So geht beim Einlesen nichts verloren. */
 export type Rechnung = {
-  format: "UBL" | "CII";
+  /** PDF heißt: aus dem sichtbaren Text gelesen, nicht aus einer XML. */
+  format: "UBL" | "CII" | "PDF";
   kennung: string | null;
   nummer: string | null;
   datum: string | null;

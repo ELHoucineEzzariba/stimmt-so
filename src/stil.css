@@ -50,12 +50,24 @@ h1 { overflow: hidden; font-size: clamp(50px, 15.6vw, 224px); font-weight: 800; 
 .meldung { font-weight: 700; }
 .meldung:not(:empty) { margin-top: 12px; }
 
+.herkunft { margin-top: 12px; }
+.herkunft a { color: inherit; font-weight: 600; text-underline-offset: 4px; }
+
+/* Korrektur */
+.korrektur { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 24px; font-size: 18px; }
+.korrektur > p { max-width: 640px; }
+.korrektur ul { flex: 1 1 420px; border-bottom: 1px solid var(--tinte); }
+.korrektur li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; padding: 8px 0; border-top: 1px solid var(--tinte); }
+.korrektur .wert { margin-left: auto; font-family: var(--mono); font-size: 16px; }
+.korrektur ins { margin-left: 12px; font-weight: 700; text-decoration: none; }
+.korrektur div { display: grid; flex: 1 1 320px; justify-items: start; gap: 16px; }
+
 /* Tisch */
 .tisch { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 48px; padding: 40px 0 112px; }
 
 /* Beleg */
 .beleg { position: relative; padding: clamp(24px, 4vw, 56px); background: var(--papier); box-shadow: 0 1px 0 var(--linie), 0 28px 56px -20px rgb(20 18 15 / 0.4); }
-.belegkopf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-bottom: 24px; border-bottom: 2px solid var(--tinte); }
+.belegkopf { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 32px; padding-bottom: 24px; border-bottom: 2px solid var(--tinte); }
 .belegkopf strong { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; }
 .belegdaten { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px 48px; padding: 32px 0; }
 .belegdaten dl { display: grid; grid-template-columns: auto auto; gap: 4px 24px; }
@@ -67,6 +79,9 @@ h1 { overflow: hidden; font-size: clamp(50px, 15.6vw, 224px); font-weight: 800; 
 .feld > * { position: relative; }
 .feld > .kringel { position: absolute; inset: -9px -16px; width: calc(100% + 32px); height: calc(100% + 18px); pointer-events: none; overflow: visible; }
 .kringel path { fill: none; stroke: var(--rotstift); stroke-width: 2.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.feld[data-korrigiert]::before { background: var(--gruen); opacity: 0.45; }
+.nachtrag { width: 13em; min-height: 28px; padding: 0; border: 0; border-bottom: 1px dashed var(--rotstift); border-radius: 0; background: transparent; font-weight: 400; font-size: 16px; }
+.nachtrag::placeholder { color: var(--rotstift); opacity: 1; font-weight: 600; }
 .fehlt { color: var(--rotstift); font-weight: 600; }
 table { width: 100%; border-collapse: collapse; }
 thead th { padding: 0 0 8px; color: var(--grau); font-weight: 400; }

@@ -19,7 +19,7 @@ export function Regelwerk() {
         </dl>
         <div className="grenzen">
           <h3>Was der Prüfer nicht kann</h3>
-          <p>Er liest XML-Rechnungen in den Formaten UBL und CII, aber noch keine PDF-Dateien und keine Gutschriften. Sonderfälle wie Kleinbetragsrechnungen oder die Umkehr der Steuerschuld kennt er nicht. Er ersetzt weder den offiziellen Validator noch eine Steuerberatung. Alle Beispielrechnungen sind erfunden.</p>
+          <p>Bei normalen PDF-Rechnungen liest er nur den Text, und das klappt nicht bei jedem Aufbau. Eingescannte Rechnungen, Rechnungen mit Bruttopreisen und Gutschriften kann er nicht lesen. Sonderfälle wie Kleinbetragsrechnungen oder die Umkehr der Steuerschuld kennt er nicht. Er ersetzt weder den offiziellen Validator noch eine Steuerberatung. Alle Beispielrechnungen sind erfunden.</p>
         </div>
         <footer>
           <p>Ein Projekt von El Houcine Ezzariba</p>

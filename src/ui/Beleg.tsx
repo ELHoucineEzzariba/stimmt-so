@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { tagAusText } from "../kern/ausText";
 import type { Partei, Rechnung } from "../kern/rechnung";
 import { ausEingabe, lies, schreibe } from "../kern/zahl";
 import type { Stand } from "./Urteil";
@@ -12,13 +13,13 @@ const betrag = (text: string | null) => {
   return wert === null ? (text ?? "") : schreibe(wert);
 };
 
-const Zustand = createContext<{ falsch: string[]; markiert: string[] }>({ falsch: [], markiert: [] });
+const Zustand = createContext<{ falsch: string[]; markiert: string[]; korrigiert: string[] }>({ falsch: [], markiert: [], korrigiert: [] });
 
 /** Ein Feld auf dem Papier. Ist es falsch, zieht der Rotstift einen Kringel darum. */
 function Feld({ id, children }: { id: string; children: ReactNode }) {
-  const { falsch, markiert } = useContext(Zustand);
+  const { falsch, markiert, korrigiert } = useContext(Zustand);
   return (
-    <span className="feld" data-markiert={markiert.includes(id) || undefined}>
+    <span className="feld" data-markiert={markiert.includes(id) || undefined} data-korrigiert={korrigiert.includes(id) || undefined}>
       {children}
       <AnimatePresence>
         {falsch.includes(id) && (
@@ -62,36 +63,52 @@ function Zahl({ id, name, wert, zeige = betrag, onWert }: {
   );
 }
 
-const Fehlt = ({ was }: { was: string }) => <span className="fehlt">{was} fehlt</span>;
+/** Im PDF kann eine Angabe übersehen worden sein. Dann lässt sie sich hier nachtragen. */
+function Fehlt({ was, onNachtrag }: { was: string; onNachtrag?: (wert: string) => void }) {
+  if (!onNachtrag) return <span className="fehlt">{was} fehlt</span>;
+  return (
+    <input className="nachtrag" aria-label={`${was} nachtragen`} placeholder={`${was} fehlt`}
+      onBlur={(e) => e.target.value.trim() && onNachtrag(e.target.value.trim())}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
+  );
+}
 
-function Anschrift({ partei, id }: { partei: Partei; id: string }) {
+function Anschrift({ partei, id, onNachtrag }: { partei: Partei; id: string; onNachtrag?: (neu: Partei) => void }) {
+  const trage = (feld: "name" | "strasse") => onNachtrag && ((wert: string) => onNachtrag({ ...partei, [feld]: wert }));
   return (
     <Feld id={id}>
       <span className="anschrift">
-        <strong>{partei.name ?? <Fehlt was="Name" />}</strong>
-        <span>{partei.strasse ?? <Fehlt was="Straße" />}</span>
-        <span>{partei.plz || partei.ort ? `${partei.plz ?? ""} ${partei.ort ?? ""}` : <Fehlt was="Ort" />}</span>
+        <strong>{partei.name ?? <Fehlt was="Name" onNachtrag={trage("name")} />}</strong>
+        <span>{partei.strasse ?? <Fehlt was="Straße" onNachtrag={trage("strasse")} />}</span>
+        <span>{partei.plz || partei.ort ? `${partei.plz ?? ""} ${partei.ort ?? ""}` : <Fehlt was="PLZ und Ort" onNachtrag={onNachtrag && ((wert) => {
+          const [plz, ...ort] = wert.split(/\s+/);
+          onNachtrag({ ...partei, plz: plz!, ort: ort.join(" ") || null });
+        })} />}</span>
       </span>
     </Feld>
   );
 }
 
 type Props = {
-  rechnung: Rechnung; stand: Stand; falsch: string[]; markiert: string[]; geaendert: boolean;
+  rechnung: Rechnung; stand: Stand; falsch: string[]; markiert: string[]; korrigiert: string[]; geaendert: boolean;
   onAendern: (neu: Rechnung) => void; onZurueck: () => void;
 };
 
-export function Beleg({ rechnung: r, stand, falsch, markiert, geaendert, onAendern, onZurueck }: Props) {
+export function Beleg({ rechnung: r, stand, falsch, markiert, korrigiert, geaendert, onAendern, onZurueck }: Props) {
   const summe = (feld: keyof Rechnung["summen"]) => (neu: string) => onAendern({ ...r, summen: { ...r.summen, [feld]: neu } });
   const position = (i: number, feld: "menge" | "preis" | "netto") => (neu: string) =>
     onAendern({ ...r, positionen: r.positionen.map((p, n) => (n === i ? { ...p, [feld]: neu } : p)) });
   const steuer = (i: number, feld: "basis" | "betrag") => (neu: string) =>
     onAendern({ ...r, steuern: r.steuern.map((s, n) => (n === i ? { ...s, [feld]: neu } : s)) });
+  const nachtrag = (aendere: (wert: string) => Partial<Rechnung>) =>
+    r.format === "PDF" ? (wert: string) => onAendern({ ...r, ...aendere(wert) }) : undefined;
+  const partei = (wer: "verkaeufer" | "kaeufer") =>
+    r.format === "PDF" ? (neu: Partei) => onAendern({ ...r, [wer]: neu }) : undefined;
   const zeitpunkt = tag(r.leistungsdatum) ?? (r.leistungVon && r.leistungBis ? `${tag(r.leistungVon)} bis ${tag(r.leistungBis)}` : null);
   const nummer = r.verkaeufer.ustId ?? r.verkaeufer.steuernummer;
 
   return (
-    <Zustand.Provider value={{ falsch, markiert }}>
+    <Zustand.Provider value={{ falsch, markiert, korrigiert }}>
       <motion.article
         className="beleg"
         aria-label="Rechnung"
@@ -100,16 +117,16 @@ export function Beleg({ rechnung: r, stand, falsch, markiert, geaendert, onAende
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
         <div className="belegkopf">
-          <Anschrift partei={r.verkaeufer} id="verkaeufer" />
-          <Feld id="steuernummer">{nummer ? <span>{r.verkaeufer.ustId ? "USt-IdNr." : "Steuernr."} {nummer}</span> : <Fehlt was="Steuernummer" />}</Feld>
+          <Anschrift partei={r.verkaeufer} id="verkaeufer" onNachtrag={partei("verkaeufer")} />
+          <Feld id="steuernummer">{nummer ? <span>{r.verkaeufer.ustId ? "USt-IdNr." : "Steuernr."} {nummer}</span> : <Fehlt was="Steuernummer" onNachtrag={nachtrag((w) => ({ verkaeufer: { ...r.verkaeufer, [/^[A-Z]{2}/.test(w) ? "ustId" : "steuernummer"]: w } }))} />}</Feld>
         </div>
 
         <div className="belegdaten">
-          <Anschrift partei={r.kaeufer} id="kaeufer" />
+          <Anschrift partei={r.kaeufer} id="kaeufer" onNachtrag={partei("kaeufer")} />
           <dl>
-            <dt>Rechnung</dt><dd><Feld id="nummer">{r.nummer ?? <Fehlt was="Nummer" />}</Feld></dd>
-            <dt>Datum</dt><dd><Feld id="datum">{tag(r.datum) ?? <Fehlt was="Datum" />}</Feld></dd>
-            <dt>Leistung</dt><dd><Feld id="zeitpunkt">{zeitpunkt ?? <Fehlt was="Zeitpunkt" />}</Feld></dd>
+            <dt>Rechnung</dt><dd><Feld id="nummer">{r.nummer ?? <Fehlt was="Nummer" onNachtrag={nachtrag((nummer) => ({ nummer }))} />}</Feld></dd>
+            <dt>Datum</dt><dd><Feld id="datum">{tag(r.datum) ?? <Fehlt was="Datum" onNachtrag={nachtrag((w) => ({ datum: tagAusText(w) }))} />}</Feld></dd>
+            <dt>Leistung</dt><dd><Feld id="zeitpunkt">{zeitpunkt ?? <Fehlt was="Zeitpunkt" onNachtrag={nachtrag((w) => ({ leistungsdatum: tagAusText(w) }))} />}</Feld></dd>
             {r.kennung?.toLowerCase().includes("xrechnung") && (
               <><dt>Referenz</dt><dd><Feld id="referenz">{r.kaeuferreferenz ?? <Fehlt was="Referenz" />}</Feld></dd></>
             )}
@@ -121,7 +138,7 @@ export function Beleg({ rechnung: r, stand, falsch, markiert, geaendert, onAende
           <tbody>
             {r.positionen.map((p, i) => (
               <tr key={i}>
-                <th scope="row">{p.name ?? <Fehlt was="Bezeichnung" />}</th>
+                <th scope="row">{p.name ?? <Fehlt was="Bezeichnung" onNachtrag={nachtrag((name) => ({ positionen: r.positionen.map((q, n) => (n === i ? { ...q, name } : q)) }))} />}</th>
                 <td>
                   <Zahl id={`pos.${i}.menge`} name={`Menge ${p.name}`} wert={p.menge} onWert={position(i, "menge")}
                     zeige={(t) => (lies(t) === null ? (t ?? "") : schreibe(lies(t)!, 0))} />

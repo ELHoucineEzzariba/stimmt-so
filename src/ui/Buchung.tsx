@@ -19,7 +19,7 @@ function TKonto({ zeile, seite, i }: { zeile: Zeile; seite: "soll" | "haben"; i:
   );
 }
 
-export function Buchung({ rechnung: r, stand }: { rechnung: Rechnung; stand: Stand }) {
+export function Buchung({ rechnung: r, stand, korrigiert }: { rechnung: Rechnung; stand: Stand; korrigiert: boolean }) {
   const vorschlaege = r.positionen.map((p) => schlageKontoVor(p.name));
   const [konten, setKonten] = useState(() => vorschlaege.map((v) => v.konto));
   const satz = bucheEin(r, konten);
@@ -40,7 +40,9 @@ export function Buchung({ rechnung: r, stand }: { rechnung: Rechnung; stand: Sta
       <div className="innen">
         <div className="buchungskopf">
           <h2 id="buchung-titel">{frei ? "Und so wird gebucht" : "Erst klären, dann buchen"}</h2>
-          <p>{frei
+          <p>{frei && korrigiert
+            ? "So sähe die Buchung mit den korrigierten Beträgen aus. Buche erst, wenn die berichtigte Rechnung da ist"
+            : frei
             ? "Die Kosten und die Vorsteuer stehen links im Soll, die Schuld beim Lieferanten rechts im Haben"
             : "Eine fehlerhafte Rechnung geht zurück an den Lieferanten. Der Vorschlag steht trotzdem schon bereit"}</p>
         </div>

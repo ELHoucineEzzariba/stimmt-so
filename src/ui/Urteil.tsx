@@ -33,7 +33,7 @@ export function Urteil({ stand, fehler }: { stand: Stand; fehler: Ergebnis[] }) 
         </AnimatePresence>
       </h1>
       <div className="vorspann">
-        <p>Öffnet E-Rechnungen, rechnet sie nach und schlägt die Buchung vor</p>
+        <p>Öffnet Rechnungen als PDF oder XML, rechnet sie nach und schlägt die Buchung vor</p>
         <p className="satz" aria-live="polite">{satz}</p>
       </div>
     </header>

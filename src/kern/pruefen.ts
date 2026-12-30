@@ -47,7 +47,7 @@ function pflichtangaben(r: Rechnung): Ergebnis[] {
     quelle: `§ 14 Abs. 4 Nr. ${nummer} UStG`,
     status: da ? "ok" : "fehler",
     wert: da ? "da" : "fehlt",
-    text: da ? undefined : text,
+    text: da ? undefined : r.format === "PDF" ? `${text}. Steht die Angabe doch im PDF, trag sie auf dem Beleg nach` : text,
   });
   const anschrift = (p: Partei) => vorhanden(p.name, p.strasse, p.plz, p.ort);
 
@@ -78,7 +78,10 @@ function rechenprobe(r: Rechnung): Ergebnis[] {
     const wert = lies(ist);
     const basis = { id, titel, quelle, gruppe: "Rechenprobe" as const, felder: [feld] };
     if (wert === null || soll === null) {
-      return { ...basis, status: "fehler", wert: "fehlt", text: "Hier fehlt eine Zahl, oder sie ist nicht lesbar" };
+      return {
+        ...basis, status: "fehler", wert: "fehlt", text: "Hier fehlt eine Zahl, oder sie ist nicht lesbar",
+        erwartet: soll === null ? undefined : schreibe(soll),
+      };
     }
     if (wert === soll) return { ...basis, status: "ok", wert: schreibe(wert) };
     return { ...basis, status: "fehler", wert: schreibe(wert), erwartet: schreibe(soll), text: differenz(wert, soll) };
@@ -130,18 +133,21 @@ function rechenprobe(r: Rechnung): Ergebnis[] {
     return ergebnisse;
   });
 
-  return [
+  const ergebnisse = [
     ...positionen,
     probe("summe-positionen", "Summe der Positionen", "EN 16931, BR-CO-10", "summen.positionen", s.positionen,
       alle(r.positionen.map((p) => p.netto))),
     probe("netto", "Netto nach Zu- und Abschlägen", "EN 16931, BR-CO-13", "summen.netto", s.netto,
       plus(alle(r.positionen.map((p) => p.netto)), anpassung(r.anpassungen))),
     ...steuern,
-    probe("steuer", "Umsatzsteuer gesamt", "EN 16931, BR-CO-14", "summen.steuer", s.steuer, alle(r.steuern.map((z) => z.betrag))),
+    probe("steuer", "Umsatzsteuer gesamt", "EN 16931, BR-CO-14", "summen.steuer", s.steuer,
+      r.steuern.length > 0 ? alle(r.steuern.map((z) => z.betrag)) : null),
     probe("brutto", "Netto + Steuer", "EN 16931, BR-CO-15", "summen.brutto", s.brutto, plus(lies(s.netto), lies(s.steuer))),
     probe("faellig", "Zahlbetrag", "EN 16931, BR-CO-16", "summen.faellig", s.faellig,
       plus(lies(s.brutto), minus(lies(s.bezahlt ?? "0")), lies(s.rundung ?? "0"))),
   ];
+  // Ohne lesbare Positionen gibt es nichts, womit sich die Summen vergleichen lassen
+  return r.positionen.length > 0 ? ergebnisse : ergebnisse.filter((e) => !/^(summe-positionen|netto|basis-\d+)$/.test(e.id));
 }
 
 function hinweise(r: Rechnung): Ergebnis[] {
