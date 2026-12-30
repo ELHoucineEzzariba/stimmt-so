@@ -2,6 +2,8 @@
 
 Öffnet Rechnungen als PDF oder XML (XRechnung, ZUGFeRD und normale PDFs), rechnet jede Zahl nach, korrigiert Rechenfehler auf Knopfdruck, prüft die Pflichtangaben und schlägt die Buchung vor. Alles läuft im Browser, es wird nichts hochgeladen.
 
+**Live:** [stimmt-so.pages.dev](https://stimmt-so.pages.dev)
+
 ## Starten
 
 ```bash
