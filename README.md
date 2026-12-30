@@ -4,6 +4,10 @@
 
 **Live:** [stimmt-so.pages.dev](https://stimmt-so.pages.dev)
 
+## Mein Teil
+
+Ich habe das Thema ausgesucht und die App getestet. Dabei fiel mir auf, dass normale PDFs nicht funktionieren und dass man Fehler gleich korrigieren und die Rechnung weitergeben will. Beides ist jetzt drin. Der Code entstand mit Claude, das steht auch im Verlauf.
+
 ## Starten
 
 ```bash
